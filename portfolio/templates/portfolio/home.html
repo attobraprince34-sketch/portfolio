@@ -1,0 +1,215 @@
+{% load static %}<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ profile }}, {{ profile.title|lower }}</title>
+<meta name="description" content="{{ profile.intro }}">
+<meta name="theme-color" content="#12171f">
+<meta property="og:type" content="website">
+<meta property="og:title" content="{{ profile }}, {{ profile.title|lower }}">
+<meta property="og:description" content="{{ profile.intro }}">
+{% if profile.photo %}<meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}{{ profile.photo.url }}">{% endif %}
+<link rel="icon" href="{% static 'portfolio/icon.svg' %}" type="image/svg+xml">
+<link rel="preload" href="{% static 'portfolio/fonts/mona-sans.woff2' %}" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="{% static 'portfolio/site.css' %}">
+<script src="{% static 'portfolio/boot.js' %}"></script>
+<script defer src="{% static 'portfolio/vendor/gsap.min.js' %}"></script>
+<script defer src="{% static 'portfolio/vendor/ScrollTrigger.min.js' %}"></script>
+<script defer src="{% static 'portfolio/vendor/lenis.min.js' %}"></script>
+<script defer src="{% static 'portfolio/vendor/matter.min.js' %}"></script>
+<script defer src="{% static 'portfolio/portrait.js' %}"></script>
+<script defer src="{% static 'portfolio/site.js' %}"></script>
+</head>
+<body>
+<a class="skip" href="#projets">Aller au contenu</a>
+<nav class="nav" aria-label="Navigation principale">
+  <a href="#projets">Projets</a>
+  <a href="#competences">Compétences</a>
+  <a href="#parcours">Parcours</a>
+  <a href="#contact" class="nav-cta">Contact</a>
+</nav>
+
+<main>
+<div class="opening">
+  <div class="stage" aria-hidden="true">
+    {% if profile.photo %}<img class="portrait" src="{{ profile.photo.url }}" alt="">{% endif %}
+    <canvas></canvas>
+  </div>
+  <header class="hero">
+    <div class="hero-side">
+      <p class="hero-title">{{ profile.title }}</p>
+      <p class="hero-intro">{{ profile.intro }}</p>
+      <p class="hero-cv"><a class="btn" href="{% url 'cv' %}?telecharger" download>Télécharger mon CV</a></p>
+      {% if profile.available %}<p class="available">Disponible pour de nouveaux projets</p>{% endif %}
+    </div>
+    <h1 class="kinetic name" aria-label="{{ profile }}">
+      <span aria-hidden="true" data-letters>{{ profile.first_name }}</span>
+      <span aria-hidden="true" data-letters>{{ profile.last_name }}</span>
+    </h1>
+  </header>
+  <section class="statement" aria-label="Présentation">
+    <p data-words>{{ profile.statement }}</p>
+  </section>
+</div>
+
+{% if layers %}
+<section class="layers" aria-labelledby="layers-title" style="--n:{{ layers|length }}">
+  <div class="layers-pin">
+    <div class="layers-text">
+      <h2 id="layers-title">De l'écran au serveur</h2>
+      <ol>
+        {% for c in layers %}<li style="--c:{{ c.color }}"><h3>{{ c.name }}</h3><p>{{ c.summary }}</p></li>{% endfor %}
+      </ol>
+    </div>
+    <div class="iso" aria-hidden="true">
+      <div class="iso-in">
+        {% for c in layers %}
+        <div class="slab" style="--c:{{ c.color }}">
+          <div class="slab-face"><b>{{ c.name }}</b><span>{% for s in c.skills.all %}<i>{{ s.name }}</i>{% endfor %}</span></div>
+        </div>
+        {% endfor %}
+        <div class="ball"><u></u></div>
+      </div>
+    </div>
+  </div>
+</section>
+{% endif %}
+
+<section id="projets" class="projects" aria-label="Projets">
+  {% for p in featured %}
+  <article class="panel" style="--panel:{{ p.color }};--ink:{{ p.ink }};--len:{{ p.name|length }}">
+    <div class="panel-in">
+      <div class="panel-text">
+        <h2>{{ p.name }}</h2>
+        <p class="tagline">{{ p.tagline }}</p>
+        <p class="desc">{{ p.description }}</p>
+        <dl>
+          {% if p.role %}<div><dt>Cadre</dt><dd>{{ p.role }}</dd></div>{% endif %}
+          <div><dt>Technologies</dt><dd>{{ p.stack_list|join:", " }}</dd></div>
+        </dl>
+        <p class="links">
+          {% if p.live_url %}<a class="btn" href="{{ p.live_url }}" target="_blank" rel="noopener">Découvrir {{ p.name }}</a>{% endif %}
+          {% if p.repo_url %}<a class="btn {% if p.live_url %}btn-line{% endif %}" href="{{ p.repo_url }}" target="_blank" rel="noopener">Voir le code</a>{% endif %}
+          {% if p.status %}<span class="status">{{ p.status }}</span>{% endif %}
+        </p>
+      </div>
+      <div class="panel-visual">
+        {% if p.image %}<div class="shot"><img src="{{ p.image.url }}" alt="Aperçu de {{ p.name }}" loading="lazy"></div>
+        {% elif p.flow_steps %}<ol class="flow" style="--n:{{ p.flow_steps|length }}">{% for step in p.flow_steps %}<li style="--i:{{ forloop.counter0 }}">{{ step }}</li>{% endfor %}</ol>
+        {% elif p.snippet %}<pre tabindex="0" aria-label="Extrait de code"><code>{{ p.snippet }}</code></pre>{% endif %}
+        {% if p.mobile_image %}<img class="phone" src="{{ p.mobile_image.url }}" alt="{{ p.name }} sur téléphone" loading="lazy">{% endif %}
+      </div>
+    </div>
+  </article>
+  {% endfor %}
+</section>
+
+{% if others %}
+<section class="more" aria-labelledby="more-title">
+  <h2 id="more-title" class="big" data-stretch>Et aussi</h2>
+  <ul>
+    {% for p in others %}
+    <li class="row" style="--panel:{{ p.color }}" {% if p.image %}data-preview="{{ p.image.url }}"{% endif %}>
+      <h3>{{ p.name }}</h3>
+      <div>
+        <p class="row-tag">{{ p.tagline }}</p>
+        <p>{{ p.description }}</p>
+        <p class="row-stack">{{ p.stack_list|join:", " }}</p>
+      </div>
+      <p class="row-links">
+        {% if p.live_url %}<a href="{{ p.live_url }}" target="_blank" rel="noopener" aria-label="Site de {{ p.name }}">Site</a>{% endif %}
+        {% if p.repo_url %}<a href="{{ p.repo_url }}" target="_blank" rel="noopener" aria-label="Code de {{ p.name }}">Code</a>{% endif %}
+      </p>
+    </li>
+    {% endfor %}
+  </ul>
+  <div class="preview" aria-hidden="true"><img alt=""></div>
+</section>
+{% endif %}
+
+<section id="competences" class="skills" aria-labelledby="skills-title">
+  <div class="skills-head">
+    <h2 id="skills-title" class="big" data-stretch>Compétences</h2>
+    <p class="hint">Attrape-les, lance-les, ou filtre par domaine.</p>
+    <div class="filters" role="group" aria-label="Filtrer par domaine">
+      {% for c in categories %}<button type="button" aria-pressed="false" data-filter="{{ c.pk }}" style="--c:{{ c.color }}">{{ c.name }}</button>{% endfor %}
+    </div>
+  </div>
+  <div class="pit">
+    {% for c in categories %}
+    <div class="group" style="--c:{{ c.color }}">
+      <h3>{{ c.name }}</h3>
+      <ul>{% for s in c.skills.all %}<li class="pill{% if s.core %} core{% endif %}" data-cat="{{ c.pk }}">{{ s.name }}</li>{% endfor %}</ul>
+    </div>
+    {% endfor %}
+  </div>
+</section>
+
+<section id="parcours" class="path" aria-labelledby="path-title">
+  <h2 id="path-title" class="big" data-stretch>Parcours</h2>
+  <ol class="steps">
+    {% for s in work %}
+    <li>
+      <p class="when">{{ s.start|date:"F Y" }} – {% if s.end %}{{ s.end|date:"F Y" }}{% else %}aujourd'hui{% endif %}</p>
+      <div>
+        <h3>{{ s.title }}</h3>
+        <p class="org">{{ s.organization }}</p>
+        <p class="meta">{{ s.contract }}{% if s.contract and s.location %}, {% endif %}{{ s.location }}</p>
+        {% if s.description_lines %}<ul class="what">{% for line in s.description_lines %}<li>{{ line }}</li>{% endfor %}</ul>{% endif %}
+      </div>
+    </li>
+    {% endfor %}
+  </ol>
+  {% if education %}
+  <h3 class="mid">Formation</h3>
+  <ol class="steps">
+    {% for s in education %}
+    <li>
+      <p class="when">{{ s.start|date:"Y" }} – {% if s.end %}{{ s.end|date:"Y" }}{% else %}aujourd'hui{% endif %}</p>
+      <div>
+        <h3>{{ s.title }}</h3>
+        <p class="org">{{ s.organization }}</p>
+        {% if s.description_lines %}<ul class="what">{% for line in s.description_lines %}<li>{{ line }}</li>{% endfor %}</ul>{% endif %}
+      </div>
+    </li>
+    {% endfor %}
+  </ol>
+  {% endif %}
+  <div class="cv">
+    <div>
+      <h3>Tout ça sur une page</h3>
+      <p>Mon CV en PDF, toujours à jour avec ce site.</p>
+    </div>
+    <p class="links">
+      <a class="btn" href="{% url 'cv' %}?telecharger" download>Télécharger mon CV</a>
+      <a class="btn btn-line" href="{% url 'cv' %}" target="_blank" rel="noopener">L'ouvrir</a>
+    </p>
+  </div>
+</section>
+</main>
+
+<footer id="contact" class="contact">
+  <p class="contact-lead">Un projet, une API à construire, une question ?</p>
+  <h2 class="kinetic" aria-label="Écris-moi"><span aria-hidden="true" data-letters>Écris-moi</span></h2>
+  <div class="contact-row">
+    <a class="mail" href="mailto:{{ profile.email }}">{{ profile.email }}</a>
+    <button type="button" class="btn copy" data-copy="{{ profile.email }}">Copier l'adresse</button>
+  </div>
+  {% if profile.tiktok %}
+  <a class="social" href="{{ profile.tiktok }}" target="_blank" rel="noopener">
+    <span class="social-play" aria-hidden="true"></span>
+    <span><b>Je partage aussi sur TikTok</b>Des vidéos sur le développement et les réseaux informatiques</span>
+  </a>
+  {% endif %}
+  <div class="foot">
+    <p>{{ profile.location }}<span class="clock" hidden>, il est <time></time></span></p>
+    <p>
+      {% if profile.github %}<a href="{{ profile.github }}" target="_blank" rel="noopener">GitHub</a>{% endif %}
+      {% if profile.linkedin %}<a href="{{ profile.linkedin }}" target="_blank" rel="noopener">LinkedIn</a>{% endif %}
+      {% if profile.tiktok %}<a href="{{ profile.tiktok }}" target="_blank" rel="noopener">TikTok</a>{% endif %}
+    </p>
+  </div>
+</footer>
+</body>
+</html>
